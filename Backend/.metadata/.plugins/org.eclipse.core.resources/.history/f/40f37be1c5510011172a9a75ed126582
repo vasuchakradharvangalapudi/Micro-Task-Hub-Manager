@@ -1,0 +1,70 @@
+package mth.services;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.crypto.SecretKey;
+
+import org.springframework.stereotype.Service;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+
+@Service
+public class JwtService {
+
+    // Secret Key (minimum 32 chars)
+    private static final String SECRET_KEY =
+            "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM0987654321";
+
+    // Create SecretKey
+    private final SecretKey key =
+            Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
+
+    // Generate JWT
+    public String generateJWT(String username, String role) {
+
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("username", username);
+        claims.put("role", role);
+
+        return Jwts.builder()
+                .addClaims(claims)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 86400000))
+                .signWith(key)
+                .compact();
+    }
+
+    // Validate JWT
+    public Map<String, Object> validateJWT(String token) throws Exception {
+
+        try {
+
+            Claims claims = Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+
+            Date expiration = claims.getExpiration();
+
+            if (expiration == null || expiration.before(new Date())) {
+                throw new Exception("Token Expired!");
+            }
+
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("username", claims.get("username"));
+            payload.put("role", claims.get("role"));
+
+            return payload;
+
+        } catch (JwtException e) {
+            throw new Exception("Invalid Token!");
+        }
+    }
+}

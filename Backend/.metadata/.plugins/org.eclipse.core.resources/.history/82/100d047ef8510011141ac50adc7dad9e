@@ -1,0 +1,80 @@
+package mth.repository;
+
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+import mth.models.Users;
+
+import java.lang.Long;
+import java.lang.Object;
+import java.lang.String;
+import java.util.List;
+import org.springframework.aot.generate.Generated;
+import org.springframework.data.jpa.repository.aot.AotRepositoryFragmentSupport;
+import org.springframework.data.jpa.repository.query.QueryEnhancerSelector;
+import org.springframework.data.repository.core.support.RepositoryFactoryBeanSupport;
+import org.springframework.data.repository.query.Param;
+
+/**
+ * AOT generated JPA repository implementation for {@link UsersRepository}.
+ */
+@Generated
+public class UsersRepository extends AotRepositoryFragmentSupport {
+  private final RepositoryFactoryBeanSupport.FragmentCreationContext context;
+
+  private final EntityManager entityManager;
+
+  public UsersRepository(EntityManager entityManager,
+      RepositoryFactoryBeanSupport.FragmentCreationContext context) {
+    super(QueryEnhancerSelector.DEFAULT_SELECTOR, context);
+    this.entityManager = entityManager;
+    this.context = context;
+  }
+
+  /**
+   * AOT generated implementation of {@link UsersRepository#checkByEmail(java.lang.String)}.
+   */
+  public Object checkByEmail(@Param("email") String email) {
+    String queryString = "select U.id from Users U where U.email=:email";
+    Query query = this.entityManager.createQuery(queryString);
+    query.setParameter("email", email);
+
+    return (Object) convertOne(query.getSingleResultOrNull(), false, Object.class);
+  }
+
+  /**
+   * AOT generated implementation of {@link UsersRepository#findByEmail(java.lang.String)}.
+   */
+  public Object findByEmail(@Param("email") String email) {
+    String queryString = "select U from Users U where U.email=:email";
+    Query query = this.entityManager.createQuery(queryString);
+    query.setParameter("email", email);
+
+    return (Object) convertOne(query.getSingleResultOrNull(), false, Object.class);
+  }
+
+  /**
+   * AOT generated implementation of {@link UsersRepository#getMenus(java.lang.Long)}.
+   */
+  public List<Object> getMenus(@Param("role") Long role) {
+    String queryString = "select M from Menus M join Rolemapping R on M.mid=R.mid where R.role=:role order by M.mid";
+    Query query = this.entityManager.createQuery(queryString);
+    query.setParameter("role", role);
+
+    return (List<Object>) convertMany(query.getResultList(), false, Object.class);
+  }
+
+  /**
+   * AOT generated implementation of {@link UsersRepository#validateCredentials(java.lang.String,java.lang.String)}.
+   */
+  public Object validateCredentials(@Param("username") String username,
+      @Param("password") String password) {
+    String queryString = "select U.role from Users U where U.email=:username and U.password=:password";
+    Query query = this.entityManager.createQuery(queryString);
+    query.setParameter("username", username);
+    query.setParameter("password", password);
+
+    return (Object) convertOne(query.getSingleResultOrNull(), false, Object.class);
+  }
+
+}
